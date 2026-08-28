@@ -1,9 +1,7 @@
 import React from 'react';
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
-import { Car, Heart, Share2, Compass, Building2, Lock } from 'lucide-react';
+import { Car, Heart, Compass, Building2, LayoutDashboard } from 'lucide-react';
 import { ReloadPrompt } from '../ReloadPrompt';
-import { InstallPrompt } from '../InstallPrompt';
-import { NetworkStatus } from '../NetworkStatus';
 import { useVehicles } from '../../context/VehicleContext';
 
 export const MainLayout: React.FC = () => {
@@ -11,29 +9,12 @@ export const MainLayout: React.FC = () => {
   const { savedCarIds } = useVehicles();
   const isAdmin = location.pathname.startsWith('/admin');
 
-  const handleShareApp = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'DriveX Motors — Second-Hand Car Marketplace',
-          text: 'Browse certified premium pre-owned cars at DriveX Motors.',
-          url: window.location.origin
-        });
-      } catch (err) {
-        console.log('Share canceled or failed', err);
-      }
-    } else {
-      navigator.clipboard.writeText(window.location.origin);
-      alert('Link copied to clipboard!');
-    }
-  };
-
   return (
     <div className={`mobile-app-wrapper ${isAdmin ? 'admin-expanded' : ''}`}>
       {/* Service Worker Auto-Update & Offline Ready prompt */}
       <ReloadPrompt />
 
-      {/* App Native Header */}
+      {/* Clean App Native Header */}
       <header className="drivex-header">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
           {/* Brand Logo & Name */}
@@ -61,13 +42,13 @@ export const MainLayout: React.FC = () => {
                 <span style={{ fontSize: '1.15rem', fontWeight: 400, color: 'var(--text-secondary)' }}>Motors</span>
               </div>
               <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', letterSpacing: '0.04em', textTransform: 'uppercase', fontWeight: 700 }}>
-                {isAdmin ? 'Staff Control Center' : 'Certified Pre-Owned'}
+                {isAdmin ? 'Admin Control Center' : 'Certified Pre-Owned'}
               </span>
             </div>
           </NavLink>
 
-          {/* Action Utilities */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          {/* Right Action Switcher */}
+          <div>
             {isAdmin ? (
               <NavLink
                 to="/"
@@ -76,29 +57,37 @@ export const MainLayout: React.FC = () => {
                   alignItems: 'center',
                   gap: '0.3rem',
                   fontSize: '0.75rem',
-                  fontWeight: 600,
-                  padding: '0.35rem 0.7rem',
+                  fontWeight: 700,
+                  padding: '0.4rem 0.8rem',
                   borderRadius: 'var(--radius-sm)',
                   backgroundColor: 'var(--primary-cobalt-light)',
                   color: 'var(--primary-cobalt)',
                   textDecoration: 'none'
                 }}
               >
-                <Compass size={13} />
-                <span>Buyer View</span>
+                <Compass size={14} />
+                <span>Showroom</span>
               </NavLink>
             ) : (
-              <button
-                onClick={handleShareApp}
-                className="btn-icon"
-                title="Share App"
-                style={{ width: '34px', height: '34px' }}
+              <NavLink
+                to="/admin"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  padding: '0.4rem 0.75rem',
+                  borderRadius: 'var(--radius-sm)',
+                  backgroundColor: '#0F172A',
+                  color: '#FFFFFF',
+                  textDecoration: 'none'
+                }}
               >
-                <Share2 size={15} />
-              </button>
+                <LayoutDashboard size={13} />
+                <span>Admin</span>
+              </NavLink>
             )}
-            <NetworkStatus />
-            <InstallPrompt />
           </div>
         </div>
       </header>
@@ -108,7 +97,7 @@ export const MainLayout: React.FC = () => {
         <Outlet />
       </main>
 
-      {/* Public Mobile Bottom Tab Navigation (Only visible for public buyer view) */}
+      {/* Mobile Bottom Tab Navigation */}
       {!isAdmin && (
         <nav className="bottom-tab-bar">
           <NavLink
@@ -155,6 +144,14 @@ export const MainLayout: React.FC = () => {
           >
             <Building2 size={20} />
             <span>Dealership</span>
+          </NavLink>
+
+          <NavLink
+            to="/admin"
+            className={({ isActive }) => `bottom-tab-item ${isActive ? 'active' : ''}`}
+          >
+            <LayoutDashboard size={20} />
+            <span>Admin</span>
           </NavLink>
         </nav>
       )}

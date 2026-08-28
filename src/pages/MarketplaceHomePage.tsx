@@ -5,8 +5,7 @@ import { SearchBar } from '../components/marketplace/SearchBar';
 import { FilterPills } from '../components/marketplace/FilterPills';
 import { AdvancedFilterDrawer } from '../components/marketplace/AdvancedFilterDrawer';
 import { VehicleCard } from '../components/marketplace/VehicleCard';
-import { VehicleDetailModal } from '../components/marketplace/VehicleDetailModal';
-import { FilterCategory, FilterState, Vehicle } from '../types/vehicle';
+import { FilterCategory, FilterState } from '../types/vehicle';
 import { Sparkles } from 'lucide-react';
 
 const INITIAL_FILTER_STATE: FilterState = {
@@ -25,7 +24,6 @@ export const MarketplaceHomePage: React.FC = () => {
   const [location, setLocation] = useState('San Francisco, CA');
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTER_STATE);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
 
   // Category quick filter handler
   const handleCategorySelect = (category: FilterCategory) => {
@@ -146,7 +144,6 @@ export const MarketplaceHomePage: React.FC = () => {
             <VehicleCard
               key={vehicle.id}
               vehicle={vehicle}
-              onSelectVehicle={setSelectedVehicle}
             />
           ))}
         </div>
@@ -160,12 +157,6 @@ export const MarketplaceHomePage: React.FC = () => {
         onFilterChange={setFilters}
         onReset={handleResetFilters}
         resultCount={filteredVehicles.length}
-      />
-
-      {/* 1.3 Detailed Vehicle Page (Full-screen Sheet/Modal) */}
-      <VehicleDetailModal
-        vehicle={selectedVehicle}
-        onClose={() => setSelectedVehicle(null)}
       />
     </div>
   );

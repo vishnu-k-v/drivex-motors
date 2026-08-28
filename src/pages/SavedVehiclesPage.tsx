@@ -1,14 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useVehicles } from '../context/VehicleContext';
 import { Heart, Car } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { VehicleCard } from '../components/marketplace/VehicleCard';
-import { VehicleDetailModal } from '../components/marketplace/VehicleDetailModal';
-import { Vehicle } from '../types/vehicle';
 
 export const SavedVehiclesPage: React.FC = () => {
   const { vehicles, savedCarIds } = useVehicles();
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const savedCars = vehicles.filter(v => savedCarIds.includes(v.id));
 
   return (
@@ -67,17 +64,10 @@ export const SavedVehiclesPage: React.FC = () => {
             <VehicleCard
               key={car.id}
               vehicle={car}
-              onSelectVehicle={setSelectedVehicle}
             />
           ))}
         </div>
       )}
-
-      {/* Vehicle Detail Modal in Saved View */}
-      <VehicleDetailModal
-        vehicle={selectedVehicle}
-        onClose={() => setSelectedVehicle(null)}
-      />
     </div>
   );
 };

@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Heart, MessageCircle, Phone, Calendar, Gauge, Settings2, Fuel } from 'lucide-react';
 import { Vehicle } from '../../types/vehicle';
 import { useVehicles } from '../../context/VehicleContext';
 
 interface VehicleCardProps {
   vehicle: Vehicle;
-  onSelectVehicle?: (vehicle: Vehicle) => void;
 }
 
-export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onSelectVehicle }) => {
+export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle }) => {
+  const navigate = useNavigate();
   const { isCarSaved, toggleSaveCar, incrementLeadCount } = useVehicles();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
@@ -35,16 +36,14 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onSelectVehic
     if (touchStartX === null) return;
     const diff = touchStartX - e.changedTouches[0].clientX;
     if (diff > 45) {
-      // Swiped Left -> Next
       setCurrentImageIndex(prev => (prev + 1) % totalImages);
     } else if (diff < -45) {
-      // Swiped Right -> Prev
       setCurrentImageIndex(prev => (prev - 1 + totalImages) % totalImages);
     }
     setTouchStartX(null);
   };
 
-  // WhatsApp Deep Link with pre-filled lead message
+  // WhatsApp Deep Link
   const handleWhatsAppClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     incrementLeadCount(vehicle.id);
@@ -61,9 +60,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onSelectVehic
   };
 
   const handleCardClick = () => {
-    if (onSelectVehicle) {
-      onSelectVehicle(vehicle);
-    }
+    navigate(`/vehicle/${vehicle.id}`);
   };
 
   return (
@@ -216,7 +213,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onSelectVehic
           </>
         )}
 
-        {/* Photo Indicator Badge (e.g. 1/4) & Dots */}
+        {/* Photo Indicator Badge */}
         <div
           style={{
             position: 'absolute',
@@ -281,8 +278,8 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, onSelectVehic
           </div>
         </div>
 
-        <div style={{ fontSize: '0.72rem', color: 'var(--primary-cobalt)', fontWeight: 600, marginTop: '-0.25rem' }}>
-          Tap card for full specs & high-res gallery →
+        <div style={{ fontSize: '0.75rem', color: 'var(--primary-cobalt)', fontWeight: 600, marginTop: '-0.2rem' }}>
+          View full details & high-res gallery →
         </div>
 
         {/* Micro-Spec Badges Grid (#F1F5F9 clean chips) */}
